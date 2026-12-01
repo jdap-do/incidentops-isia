@@ -1,8 +1,7 @@
 <!--
 ## Sync Impact Report
-- Version change: 1.0.0 → 1.1.0
-- Modified principles: IV. SQLite como adaptador inicial →
-  IV. Persistencia SQLite/PostgreSQL sin ORM
+- Version change: 1.1.0 → 2.0.0
+- Modified principles: I–III and V to define the classifier port, fallback and MCP parity
 - Added sections: none
 - Removed sections: none
 - Follow-up TODOs: none
@@ -13,10 +12,12 @@
 
 ### I. Dominio determinista
 
-`src/domain/` MUST be the single source of truth for triaje, SLA, valid teams,
-incident states and the correlation key. Severity MUST be derived from normalized
-signals in the report text, never from the incident ID. The same input and reference
-time MUST always produce the same result.
+`src/domain/` MUST remain pure and deterministic, including
+`classify_incident_report` as the fallback. Classification MUST use report content.
+Any AI classifier MUST reside in `src/adapters/outbound/`, implement
+`TriageClassifierPort` and preserve a deterministic fallback verified with
+offline test doubles. Domain and application MUST remain free of LLM, LangGraph
+and MCP SDK imports.
 
 SLA rules MUST be deterministic and follow the accepted ADRs: P0/P1 accumulate
 continuous time; P2/P3 accumulate only Monday–Friday 08:00–18:00; `resolved_at`
@@ -28,14 +29,13 @@ so breach and escalation MAY be true at the same time.
 Rationale: centralizing these rules prevents REST, CLI and any future adapter from
 silently disagreeing about the same incident.
 
-### II. Un solo caso de uso para REST y CLI
+### II. Un solo caso de uso para REST, CLI y MCP
 
-REST and CLI MUST be inbound adapters that delegate to `IncidentService`; they
+REST, CLI and MCP MUST be inbound adapters that delegate to `IncidentService`; they
 MUST NOT contain business rules or duplicate use-case sequences. For identical
 input, both adapters MUST return the same decision and the same serialized result.
 Operations that evaluate SLA MUST receive the reference instant as an explicit
-parameter. A future MCP adapter MUST be able to reuse the same use cases without
-copying domain logic.
+parameter. All adapters MUST use the service without copying domain logic.
 
 Rationale: ADR-003 selects hexagonal architecture precisely so that interfaces
 share decisions instead of reimplementing them.
@@ -44,7 +44,7 @@ share decisions instead of reimplementing them.
 
 `IncidentService` and `IncidentRepositoryPort`, defined with `typing.Protocol`,
 MUST reside in `src/application/`. The service MUST depend only on that port for
-persistence and MUST invoke the domain rules directly. The domain MUST NOT import
+persistence and MUST access optional AI classification through its port. The domain MUST NOT import
 from `src/application/` or `src/adapters/`. Application code MUST NOT import
 concrete database or framework modules.
 
@@ -73,7 +73,7 @@ dedicated PostgreSQL engine supports reproducible container execution.
 
 Acceptance criteria MUST be written in BDD form (Given / When / Then) and MUST be
 verified with `pytest`. Every use case exposed through more than one adapter MUST
-have a test that proves REST and CLI produce the same result. Ruff MUST verify
+have a test that proves REST, CLI and MCP produce equivalent results where exposed. Ruff MUST verify
 layer boundaries with import rules that forbid domain→application/adapters and
 application→adapters imports, and MUST pass before a change is merged.
 
@@ -130,4 +130,4 @@ Compliance review happens in every pull request: reviewers MUST verify the
 principles, require passing `pytest` and Ruff checks, and reject unjustified
 complexity or layer violations. Use `AGENTS.md` for runtime development guidance.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-24
+**Version**: 2.0.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-01

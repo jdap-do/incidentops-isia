@@ -45,6 +45,8 @@ def test_http_triage_payment_outage_502(client: TestClient, incidents: dict[str,
         "consistency_ratio": 1.0,
         "recommended_team": "Backend-Core",
         "duplicate_group_key": "payments-gateway:http-502-outage",
+        "strategy": "heuristic_fallback",
+        "similar_incident_ids": [],
     }
 
 

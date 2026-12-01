@@ -1,29 +1,47 @@
-# IncidentOps — Proyecto Semilla (Semana 1)
+# IncidentOps
 
-**IncidentOps** es un sistema backend en Python gestionado con [`uv`](https://docs.astral.sh/uv/) que administra reportes de incidentes de software, evalúa acuerdos de nivel de servicio (**SLA**) sobre SQLite y ejecuta reglas de **triaje y enrutamiento de tickets**.
+Backend en Python para registrar y clasificar incidentes y evaluar sus acuerdos de nivel de servicio (SLA). La Semana 3 incorpora triaje y detección de duplicados con LangGraph, memoria semántica en PostgreSQL con pgvector y un respaldo determinista. REST, CLI y MCP comparten los casos de uso.
 
-Este repositorio sirve como banco de pruebas práctico para la **Semana 1** de *Ingeniería de Software Asistida por Inteligencia Artificial (ISIA)* bajo un enfoque **100% *AI for Software Engineering***.
+## Instalación
 
----
+Ejecuta los comandos desde la raíz del repositorio, donde están `pyproject.toml` y `compose.yaml`. Necesitas Python 3.10+ y `uv`. Para la demostración de la Semana 3, necesitas Docker con Compose y OpenCode.
 
-## Requisitos e Instalación con `uv`
-
-- **Python 3.10+** y **[`uv`](https://docs.astral.sh/uv/)**.
-- Dependencias declaradas en [`pyproject.toml`](pyproject.toml):
-  - `tiktoken`: Para medir con precisión matemática el consumo de tokens BPE (`o200k_base` / `cl100k_base`) en las distintas estrategias de recolección de contexto.
-
-Para inicializar el entorno virtual e instalar `tiktoken`:
-
-```bash
-cd week-1/starter-project
+```sh
 uv sync
 ```
 
----
+## Semana 3 · PostgreSQL, Gemini y MCP
 
-## Comandos Principales para la Práctica
+1. Crea `.env` a partir de [`.env.example`](.env.example) si todavía no existe. Para habilitar el triaje con Gemini y la búsqueda semántica, coloca tu clave en `GEMINI_API_KEY` y conserva los modelos de ejemplo o configura los habilitados en tu cuenta. Con la clave vacía, el triaje usa el respaldo determinista. Guarda la clave únicamente en el archivo local ignorado por Git.
+2. Levanta PostgreSQL y la API. La API usa el puerto `8000` y PostgreSQL el `5432` de forma predeterminada.
 
-Ejecuta todos los comandos desde `week-1/starter-project/` usando `uv run`:
+   ```sh
+   docker compose up -d --build --wait
+   docker compose ps
+   ```
+
+   Si el puerto de PostgreSQL está ocupado, configura `POSTGRES_PORT` en `.env` y usa ese mismo puerto en `DATABASE_URL` para los clientes locales. Si cambias `API_PORT`, usa el nuevo puerto al consultar la API.
+
+3. Abre OpenCode desde la raíz con las variables de `.env`. Si OpenCode no está en el `PATH`, sustituye `opencode` por la ruta a su ejecutable.
+
+   ```sh
+   uv run --env-file .env -- opencode
+   ```
+
+   Ejecuta `/mcp` y comprueba que `incidentops` aparezca conectado. Usa `check_health` para validar el acceso al repositorio y `triage_incident` para clasificar un reporte de prueba. La configuración del proveedor de OpenCode es independiente de la clave que usa el servidor MCP.
+
+## Verificación
+
+```sh
+uv run ruff check .
+uv run pytest -v
+```
+
+La prueba de salud con Compose requiere la API levantada. Para incluirla, define `RUN_COMPOSE_TESTS=1` y, si cambiaste el puerto, `API_PORT` en la terminal de pruebas. La [bitácora de Semana 3](TRIAGE_AGENT_LOG.md) reúne los casos de OpenCode, las respuestas MCP y la evidencia de Spec Kit.
+
+## Ejercicios de la Semana 1
+
+Estos comandos también se ejecutan desde la raíz del repositorio.
 
 ### 1. Fase 1 — Auditoría de Tokens con `tiktoken`: Fuerza Bruta vs. `grep` vs. LSP
 Compara cuántos tokens reales consume leer todos los archivos del repositorio (`glob` + `read`), leer los archivos `.py` coincidentes (`grep` + `read`) o extraer únicamente la definición, firmas de tipos y referencias de un símbolo como lo hace un servidor **LSP**:
@@ -55,7 +73,7 @@ uv run python -m src.triage_rules
 ```
 
 ### 4. Verificación del Cálculo Determinista de SLA (`src/sla_calculator.py`)
-Ejecuta la demostración del cálculo de SLA actual (donde se evidencia el bug de horario hábil en tickets `P2`/`P3`):
+Ejecuta la demostración del cálculo de SLA, incluido el horario hábil para tickets `P2` y `P3`.
 
 ```bash
 uv run python -m src.sla_calculator

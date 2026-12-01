@@ -6,3 +6,4 @@
 | H002 | Resumen de incidentes activos | Dar visibilidad precisa de la operación en curso para priorizar la atención. | Consultar incidentes en curso y sus incumplimientos de SLA, con filtro por componente desde web y terminal. |
 | H003 | Ciclo de vida, duplicados y SLA | Formalizar la gestión del incidente desde su registro hasta la evaluación de compromisos. | Registrar incidentes, alertar sobre posibles duplicados abiertos y evaluar el SLA en un instante de referencia. |
 | H004 | Persistencia relacional y contenedores | Garantizar una ejecución reproducible y confiable del servicio. | Operar con una base de datos dedicada y verificar su conectividad como parte de la puesta en marcha. |
+| H005 | Triaje Agéntico con Respaldo Determinista | Entender reportes parafraseados sin perder disponibilidad. | Clasificar severidad, componente, equipo y correlación con contexto histórico y respaldo automático en REST, CLI y MCP. |

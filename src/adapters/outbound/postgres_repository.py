@@ -31,6 +31,10 @@ class PostgreSQLIncidentRepository:
         self._dsn = database_url
         self._schema_ready = False
 
+    @property
+    def database_url(self) -> str:
+        return self._dsn
+
     @contextmanager
     def _cursor(self) -> Iterator[object]:
         with psycopg.connect(self._dsn, connect_timeout=5) as connection:

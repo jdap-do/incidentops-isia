@@ -50,6 +50,8 @@ class TriageResponse(BaseModel):
     consistency_ratio: float
     recommended_team: str
     duplicate_group_key: str
+    strategy: str
+    similar_incident_ids: list[str]
 
 
 def create_api_app(service: IncidentService) -> FastAPI:

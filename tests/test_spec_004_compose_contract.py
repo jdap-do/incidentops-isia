@@ -24,7 +24,7 @@ def test_compose_contract_static() -> None:
     db = service_block(text, "db")
     api = service_block(text, "api")
 
-    assert "image: postgres:16-alpine" in db
+    assert "image: pgvector/pgvector:pg16" in db
     assert "postgres_data:/var/lib/postgresql/data" in db
     assert "pg_isready" in db
     assert "build:" in api

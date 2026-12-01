@@ -41,6 +41,8 @@ class RegistrationResponseModel(BaseModel):
 
     incident: IncidentSnapshotModel
     duplicate_incident_ids: list[str]
+    triage_strategy: str
+    similar_incident_ids: list[str]
 
 
 class SLAStatusResponseModel(BaseModel):

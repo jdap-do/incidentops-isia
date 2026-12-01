@@ -157,7 +157,9 @@ def test_bdd_scenario_1_minimal_registration_and_rest_cli_parity(
     )
     assert minimal.status_code == 201
     body = minimal.json()
-    assert set(body) == {"incident", "duplicate_incident_ids"}
+    assert set(body) == {"incident", "duplicate_incident_ids", "triage_strategy", "similar_incident_ids"}
+    assert body["triage_strategy"] == "heuristic"
+    assert body["similar_incident_ids"] == []
     snapshot = body["incident"]
     assert set(snapshot) == SNAPSHOT_KEYS
     assert re.fullmatch(r"INC-[0-9A-F]{8}", snapshot["incident_id"])

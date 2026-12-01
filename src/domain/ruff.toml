@@ -4,3 +4,8 @@ src = ["../.."]
 [lint.flake8-tidy-imports.extend-banned-api]
 "src.application".msg = "Domain layer must not import application layer"
 "src.adapters".msg = "Domain layer must not import adapters layer"
+"mcp".msg = "Domain layer must not import MCP SDK"
+"langgraph".msg = "Domain layer must not import LangGraph"
+"langchain_core".msg = "Domain layer must not import LangChain"
+"langchain_google_genai".msg = "Domain layer must not import LangChain Google GenAI"
+"pgvector".msg = "Domain layer must not import pgvector"

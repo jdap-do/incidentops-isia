@@ -97,3 +97,28 @@ class TriageResult:
     consistency_ratio: float = 1.0
     recommended_team: str = "Backend-Core"
     duplicate_group_key: str = "unknown:unclassified"
+    strategy: str = "heuristic"
+    similar_incident_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class SimilarIncidentMatch:
+    """Incidente recuperado por similitud semántica."""
+
+    incident_id: str
+    title: str
+    component: str
+    status: IncidentStatus
+    similarity_score: float
+    snippet: str
+
+
+@dataclass(frozen=True)
+class DuplicateDetectionResult:
+    """Decisión de correlación y candidatos considerados."""
+
+    is_duplicate: bool
+    duplicate_of: list[str]
+    strategy: str
+    rationale: str
+    candidate_ids: list[str]

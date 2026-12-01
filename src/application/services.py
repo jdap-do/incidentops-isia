@@ -1,5 +1,6 @@
 """Casos de uso compartidos por los adaptadores de IncidentOps."""
 
+import logging
 import re
 import secrets
 from collections.abc import Sequence
@@ -7,7 +8,12 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal, cast
 
-from src.application.ports import IncidentRepositoryPort
+from src.application.ports import (
+    DuplicateDetectorPort,
+    IncidentRepositoryPort,
+    IncidentSemanticSearchPort,
+    TriageClassifierPort,
+)
 from src.domain.models import (
     ActiveIncidentDetail,
     ActiveIncidentSummary,
@@ -16,6 +22,7 @@ from src.domain.models import (
     IncidentStatus,
     RegistrationStatus,
     SeverityLevel,
+    SimilarIncidentMatch,
     TriageResult,
     normalize_component,
 )
@@ -66,6 +73,10 @@ class IncidentNotFound(LookupError):
         super().__init__(INCIDENT_NOT_FOUND_ERROR.format(incident_id=incident_id))
 
 
+class InvalidSemanticSearch(ValueError):
+    """Consulta semántica inválida o índice sin configurar."""
+
+
 class RepositoryNotConfigured(RuntimeError):
     """El caso de uso requiere un repositorio inyectado."""
 
@@ -112,6 +123,8 @@ class RegistrationResult:
 
     incident: IncidentSnapshot
     duplicate_incident_ids: list[str] = field(default_factory=list)
+    triage_strategy: str = "heuristic"
+    similar_incident_ids: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -229,8 +242,25 @@ def _resolve_incident_id(
 class IncidentService:
     """Orquesta triaje, registro y consultas sin depender de HTTP, CLI ni persistencia."""
 
-    def __init__(self, repository: IncidentRepositoryPort | None = None) -> None:
+    def __init__(
+        self, repository: IncidentRepositoryPort | None = None, *,
+        semantic_store: IncidentSemanticSearchPort | None = None,
+        duplicate_detector: DuplicateDetectorPort | None = None,
+        triage_classifier: TriageClassifierPort | None = None,
+    ) -> None:
         self._repository = repository
+        self._semantic_store = semantic_store
+        self._duplicate_detector = duplicate_detector
+        self._triage_classifier = triage_classifier
+
+    def search_similar_incidents(
+        self, query: str, limit: int = 5, only_open: bool = True,
+    ) -> list[SimilarIncidentMatch]:
+        if not query.strip() or limit <= 0:
+            raise InvalidSemanticSearch("query es obligatorio y limit debe ser positivo.")
+        if self._semantic_store is None:
+            raise InvalidSemanticSearch("El índice semántico no está configurado.")
+        return self._semantic_store.search_similar(query, limit, only_open)
 
     def check_database_health(self) -> HealthStatusResult:
         """Devuelve el resultado compartido de disponibilidad de la base configurada."""
@@ -248,6 +278,8 @@ class IncidentService:
             raise InvalidTriageInput("incident_id no puede estar vacío.")
         if not isinstance(raw_text, str) or not raw_text.strip():
             raise InvalidTriageInput("raw_text no puede estar vacío.")
+        if self._triage_classifier is not None:
+            return self._triage_classifier.classify(incident_id, raw_text)
         return classify_incident_report(incident_id, raw_text)
 
     def register_incident(
@@ -273,7 +305,7 @@ class IncidentService:
         status = cast(RegistrationStatus, requested_status)
 
         incident_id = _resolve_incident_id(request.incident_id, repository)
-        triage = classify_incident_report(incident_id, request.raw_text)
+        triage = self.triage_incident(incident_id, request.raw_text)
         get_sla_rule_for_severity(triage.severity)
         incident = Incident(
             incident_id=incident_id,
@@ -287,24 +319,40 @@ class IncidentService:
         )
         repository.save_incident(incident)
 
-        duplicate_key = DuplicateGroupKey(
-            value=incident.duplicate_group_key, excluded_id=incident.incident_id
-        )
-        candidates = repository.find_open_duplicates(
-            incident, exclude_incident_id=duplicate_key.excluded_id
-        )
-        duplicate_ids = sorted(
-            {
-                candidate.incident_id
-                for candidate in candidates
-                if candidate.incident_id != incident.incident_id
-                and candidate.status in duplicate_key.open_statuses
-                and candidate.duplicate_group_key == duplicate_key.value
-            }
-        )
+        if self._duplicate_detector is None:
+            duplicate_key = DuplicateGroupKey(
+                value=incident.duplicate_group_key, excluded_id=incident.incident_id
+            )
+            candidates = repository.find_open_duplicates(
+                incident, exclude_incident_id=duplicate_key.excluded_id
+            )
+            duplicate_ids = sorted(
+                {
+                    candidate.incident_id
+                    for candidate in candidates
+                    if candidate.incident_id != incident.incident_id
+                    and candidate.status in duplicate_key.open_statuses
+                    and candidate.duplicate_group_key == duplicate_key.value
+                }
+            )
+        else:
+            detected = self._duplicate_detector.detect_open_duplicates(
+                incident_id, incident.title, incident.raw_text, incident.duplicate_group_key,
+            )
+            duplicate_ids = detected.duplicate_of
+        if self._semantic_store is not None:
+            try:
+                self._semantic_store.index_incident(
+                    incident_id, incident.title, incident.raw_text,
+                    incident.component, incident.status,
+                )
+            except Exception:
+                logging.getLogger(__name__).warning("No se pudo indexar el incidente %s", incident_id)
         return RegistrationResult(
             incident=IncidentSnapshot.from_incident(incident),
             duplicate_incident_ids=duplicate_ids,
+            triage_strategy=triage.strategy,
+            similar_incident_ids=list(triage.similar_incident_ids),
         )
 
     def get_incident(self, incident_id: str) -> IncidentSnapshot:

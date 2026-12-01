@@ -2,4 +2,12 @@ extend = "../../../pyproject.toml"
 src = ["../../.."]
 
 [lint.flake8-tidy-imports.extend-banned-api]
-"src.adapters.outbound".msg = "Inbound adapters must not import outbound adapters"
+"src.adapters.outbound.sqlite_repository".msg = "Inbound adapters must not import concrete outbound adapters; use src.adapters.outbound.factory"
+"src.adapters.outbound.postgres_repository".msg = "Inbound adapters must not import concrete outbound adapters; use src.adapters.outbound.factory"
+"src.adapters.outbound.pgvector_semantic_store".msg = "Inbound adapters must not import concrete outbound adapters; use src.adapters.outbound.factory"
+"src.adapters.outbound.langgraph_duplicate_detector".msg = "Inbound adapters must not import concrete outbound adapters; use src.adapters.outbound.factory"
+"src.adapters.outbound.langgraph_triage_agent".msg = "Inbound adapters must not import concrete outbound adapters; use src.adapters.outbound.factory"
+"langgraph".msg = "Inbound adapters must not import LangGraph directly"
+"langchain_core".msg = "Inbound adapters must not import LangChain directly"
+"langchain_google_genai".msg = "Inbound adapters must not import LangChain Google GenAI directly"
+"pgvector".msg = "Inbound adapters must not import pgvector directly"
