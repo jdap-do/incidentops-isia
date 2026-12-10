@@ -11,3 +11,4 @@ src = ["../.."]
 "langchain_core".msg = "Application layer must not import LangChain"
 "langchain_google_genai".msg = "Application layer must not import LangChain Google GenAI"
 "pgvector".msg = "Application layer must not import pgvector"
+"mlflow".msg = "MLflow belongs in the experimental evals package"

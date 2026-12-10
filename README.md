@@ -39,6 +39,28 @@ uv run pytest -v
 
 La prueba de salud con Compose requiere la API levantada. Para incluirla, define `RUN_COMPOSE_TESTS=1` y, si cambiaste el puerto, `API_PORT` en la terminal de pruebas. La [bitácora de Semana 3](TRIAGE_AGENT_LOG.md) reúne los casos de OpenCode, las respuestas MCP y la evidencia de Spec Kit.
 
+## Semana 4 · Evaluación de duplicados
+
+El perfil `eval` levanta PostgreSQL con pgvector en `127.0.0.1:5433` y MLflow en `127.0.0.1:5000`. Sus volúmenes son independientes de los servicios de la aplicación. Incorpora a tu `.env` las variables de evaluación de [`.env.example`](.env.example) y usa una clave Gemini válida.
+
+```sh
+uv sync
+docker compose --env-file .env.example -p incidentops-week4 --profile eval up -d --wait db-eval mlflow
+uv run --env-file .env python -m evals.run_dedup_eval
+uv run --env-file .env python -m evals.inspect_eval
+```
+
+El runner vuelve a sembrar los ocho incidentes canónicos en la base exclusiva de evaluación. Usa ese mismo corpus para comparar las reglas con LangGraph sobre los ocho casos del dataset. `--skip-judge` omite el juez de justificaciones. La búsqueda vectorial y el detector agéntico siguen utilizando Gemini. El criterio de estrategia mide el comportamiento esperado del agente, por lo que el baseline heurístico no obtiene puntos en ese criterio.
+
+El ejemplo usa `gemini-3.5-flash-lite` para el juez porque Google rechazó `gemini-2.5-flash` en la cuenta de prueba. Si tu cuenta permite un modelo diferente, configúralo en `GEMINI_JUDGE_MODEL` para reducir el sesgo de evaluar al agente con su propio modelo.
+
+En la interfaz de MLflow, abre el experimento `incidentops-dedup-evals` para comparar ambas corridas. El inspector también muestra los detalles por caso en la terminal. Para exportarlos usa `--output` con una ruta fuera del repositorio.
+
+```sh
+uv run ruff check src/ evals/ tests/
+uv run pytest -v
+```
+
 ## Ejercicios de la Semana 1
 
 Estos comandos también se ejecutan desde la raíz del repositorio.

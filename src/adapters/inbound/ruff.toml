@@ -11,3 +11,4 @@ src = ["../../.."]
 "langchain_core".msg = "Inbound adapters must not import LangChain directly"
 "langchain_google_genai".msg = "Inbound adapters must not import LangChain Google GenAI directly"
 "pgvector".msg = "Inbound adapters must not import pgvector directly"
+"mlflow".msg = "MLflow belongs in the experimental evals package"

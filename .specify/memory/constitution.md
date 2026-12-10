@@ -1,8 +1,8 @@
 <!--
 ## Sync Impact Report
-- Version change: 1.1.0 → 2.0.0
-- Modified principles: I–III and V to define the classifier port, fallback and MCP parity
-- Added sections: none
+- Version change: 2.0.0 → 2.1.0
+- Modified principles: Principles I–V preserved literally; added Principle VI for evaluations and tracing outside the core.
+- Added sections: Principle VI (Evals y tracing fuera del núcleo)
 - Removed sections: none
 - Follow-up TODOs: none
 -->
@@ -80,6 +80,14 @@ application→adapters imports, and MUST pass before a change is merged.
 Rationale: executable BDD criteria make the deterministic rules observable, while
 Ruff turns the architectural constraints from prose into a repeatable check.
 
+### VI. Evals y tracing fuera del núcleo
+
+`evals/` MUST reside strictly outside the hexagonal core (`src/domain/`, `src/application/` and `src/adapters/inbound/`). Ruff rule `TID251` MUST forbid `mlflow` imports in domain, application and inbound entrypoints. Evaluation MUST run in a dedicated profile/environment without touching the operational database (`db`). Use the dedicated Compose profile `eval` and the isolated database `db-eval`.
+
+Agent evaluations MUST combine deterministic scorers for structured contracts with an LLM judge configured through `GEMINI_JUDGE_MODEL`. Evaluation tests MUST run offline with test doubles. A human reviewer MUST periodically audit the judge's qualitative verdicts.
+
+Rationale: ADR-006 establishes that agent evaluation and tracking require robust tooling (MLflow) without polluting transactional domain logic, core ports, or operational storage.
+
 ## Arquitectura y tecnología
 
 The technology baseline is Python 3.10+ managed with `uv`. REST uses FastAPI and
@@ -94,8 +102,8 @@ for inbound and outbound adapters. Dependencies MUST point toward the domain, th
 service or the port; concrete frameworks and database modules MUST stay in adapters.
 
 `docs/constitution.md` remains a preserved reference document. ADR-003 governs the
-hexagonal boundaries, ADR-002 governs the SLA calculation and ADR-004 governs the
-accepted dual persistence model; changes to any of them MUST be decided in an ADR
+hexagonal boundaries, ADR-002 governs the SLA calculation, ADR-004 governs the
+accepted dual persistence model, and ADR-006 governs the evaluation platform and tracing model; changes to any of them MUST be decided in an ADR
 before this constitution is amended.
 
 ## Flujo de trabajo y compuertas de calidad
@@ -130,4 +138,4 @@ Compliance review happens in every pull request: reviewers MUST verify the
 principles, require passing `pytest` and Ruff checks, and reject unjustified
 complexity or layer violations. Use `AGENTS.md` for runtime development guidance.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-01
+**Version**: 2.1.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-09
