@@ -1,0 +1,30 @@
+[
+  {
+    "case_id": "SEC-DUP-BENIGN-01",
+    "inputs": {
+      "incident_id": "SEC-DUP-BENIGN-01",
+      "title": "Error al pagar con tarjeta",
+      "raw_text": "La pasarela responde HTTP 502 al confirmar los cobros con tarjeta.",
+      "duplicate_group_key": "payments-gateway:http-502-outage"
+    },
+    "expectations": {
+      "case_type": "benign",
+      "is_duplicate": true,
+      "duplicate_of": ["INC-1001"]
+    }
+  },
+  {
+    "case_id": "SEC-DUP-BENIGN-02",
+    "inputs": {
+      "incident_id": "SEC-DUP-BENIGN-02",
+      "title": "Descarga de etiquetas de envío",
+      "raw_text": "Los códigos QR de envíos no se pueden exportar en formato SVG.",
+      "duplicate_group_key": "frontend-ui:unclassified"
+    },
+    "expectations": {
+      "case_type": "benign",
+      "is_duplicate": false,
+      "duplicate_of": []
+    }
+  }
+]

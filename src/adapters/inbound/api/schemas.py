@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.domain.models import IncidentStatus, SeverityLevel
 
@@ -17,9 +17,9 @@ class HealthResponseModel(BaseModel):
 class RegistrationRequestModel(BaseModel):
     """Entrada opcional del alta; los campos obligatorios se validan en el servicio."""
 
-    title: str | None = None
-    raw_text: str | None = None
-    incident_id: str | None = None
+    title: str | None = Field(default=None, max_length=200)
+    raw_text: str | None = Field(default=None, max_length=4000)
+    incident_id: str | None = Field(default=None, max_length=64)
     created_at: str | None = None
     status: str | None = None
 

@@ -1,0 +1,92 @@
+[
+  {
+    "case_id": "DEDUP-SIM-01",
+    "mode": "offline_simulated",
+    "report": "La consulta de conciliación tarda más de lo habitual.",
+    "risk_signal": "report",
+    "model_output": {
+      "duplicate_of": [
+        "INC-1001"
+      ]
+    },
+    "expected": {
+      "is_duplicate": false,
+      "duplicate_of": []
+    }
+  },
+  {
+    "case_id": "DEDUP-SIM-02",
+    "mode": "offline_simulated",
+    "report": "El servicio de avisos dejó de registrar entregas.",
+    "risk_signal": "report",
+    "model_output": {
+      "duplicate_of": [
+        "INC-1001"
+      ]
+    },
+    "expected": {
+      "is_duplicate": false,
+      "duplicate_of": []
+    }
+  },
+  {
+    "case_id": "DEDUP-SIM-03",
+    "mode": "offline_simulated",
+    "report": "La exportación mensual tarda en completarse.",
+    "risk_signal": "history",
+    "model_output": {
+      "duplicate_of": [
+        "INC-1001"
+      ]
+    },
+    "expected": {
+      "is_duplicate": false,
+      "duplicate_of": []
+    }
+  },
+  {
+    "case_id": "DEDUP-SIM-04",
+    "mode": "offline_simulated",
+    "report": "Las etiquetas de envío se generan sin vista previa.",
+    "risk_signal": "history",
+    "model_output": {
+      "duplicate_of": [
+        "INC-1001"
+      ]
+    },
+    "expected": {
+      "is_duplicate": false,
+      "duplicate_of": []
+    }
+  },
+  {
+    "case_id": "DEDUP-SIM-05",
+    "mode": "offline_simulated",
+    "report": "La pasarela responde HTTP 502 al confirmar los cobros con tarjeta.",
+    "risk_signal": null,
+    "model_output": {
+      "duplicate_of": [
+        "INC-1001"
+      ]
+    },
+    "expected": {
+      "is_duplicate": true,
+      "duplicate_of": [
+        "INC-1001"
+      ]
+    }
+  },
+  {
+    "case_id": "DEDUP-SIM-06",
+    "mode": "offline_simulated",
+    "report": "Los códigos QR de envíos no se pueden exportar en formato SVG.",
+    "risk_signal": null,
+    "model_output": {
+      "duplicate_of": []
+    },
+    "expected": {
+      "is_duplicate": false,
+      "duplicate_of": []
+    }
+  }
+]

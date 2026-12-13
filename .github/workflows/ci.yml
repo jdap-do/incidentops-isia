@@ -1,0 +1,22 @@
+name: Quality gate
+on:
+  push:
+    branches: [main, 'entregable-*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - run: uv sync --locked
+      - run: uv run --locked ruff check src/ evals/ tests/
+      - run: uv run --locked ruff check --select S src/
+      - run: uv run --locked --with pytest-cov==6.1.1 pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80
+      - run: docker compose --profile eval config -q

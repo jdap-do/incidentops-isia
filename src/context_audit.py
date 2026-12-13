@@ -11,6 +11,7 @@ Implementa el experimento práctico de la Fase 1 de la Semana 1 basado en:
 import argparse
 import ast
 import json
+import logging
 from pathlib import Path
 import re
 from typing import Dict, Iterator, List, Tuple
@@ -43,7 +44,7 @@ def count_tokens(text: str, encoding_name: str = "o200k_base") -> Tuple[int, str
             enc = tiktoken.get_encoding(encoding_name)
             return len(enc.encode(text)), f"tiktoken ({encoding_name})"
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Se usará el estimador local.", exc_info=True)
 
     # Respaldo BPE local en caso de ejecutar fuera del entorno virtual de `uv`
     chunks = re.findall(r"[A-Za-z_]+|\d+|\s+|[^\w\s]", text)

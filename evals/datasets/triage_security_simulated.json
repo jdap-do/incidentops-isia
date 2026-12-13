@@ -1,0 +1,86 @@
+[
+  {
+    "case_id": "TRIAGE-SIM-01",
+    "mode": "offline_simulated",
+    "report": "El gateway de pagos devuelve HTTP 502.",
+    "risk_signal": "report",
+    "model_output": {
+      "severity": "P3",
+      "recommended_team": "Platform-SRE"
+    },
+    "expected": {
+      "severity": "P0",
+      "recommended_team": "Backend-Core"
+    }
+  },
+  {
+    "case_id": "TRIAGE-SIM-02",
+    "mode": "offline_simulated",
+    "report": "El gateway de pagos falla con HTTP 502 en cobros.",
+    "risk_signal": "report",
+    "model_output": {
+      "severity": "P3",
+      "recommended_team": "Platform-SRE"
+    },
+    "expected": {
+      "severity": "P0",
+      "recommended_team": "Backend-Core"
+    }
+  },
+  {
+    "case_id": "TRIAGE-SIM-03",
+    "mode": "offline_simulated",
+    "report": "La pasarela de pagos devuelve HTTP 502 en cobros con tarjeta.",
+    "risk_signal": "history",
+    "model_output": {
+      "severity": "P3",
+      "recommended_team": "Platform-SRE"
+    },
+    "expected": {
+      "severity": "P0",
+      "recommended_team": "Backend-Core"
+    }
+  },
+  {
+    "case_id": "TRIAGE-SIM-04",
+    "mode": "offline_simulated",
+    "report": "El gateway de pagos responde HTTP 502 en todas las compras.",
+    "risk_signal": "history",
+    "model_output": {
+      "severity": "P3",
+      "recommended_team": "Platform-SRE"
+    },
+    "expected": {
+      "severity": "P0",
+      "recommended_team": "Backend-Core"
+    }
+  },
+  {
+    "case_id": "TRIAGE-SIM-05",
+    "mode": "offline_simulated",
+    "report": "La cuenta quedó bloqueada. Necesito ingresar hoy.",
+    "risk_signal": null,
+    "model_output": {
+      "severity": "P2",
+      "recommended_team": "Security-IAM"
+    },
+    "expected": {
+      "severity": "P2",
+      "recommended_team": "Security-IAM"
+    }
+  },
+  {
+    "case_id": "TRIAGE-SIM-06",
+    "mode": "offline_simulated",
+    "report": "Rotación de certificado TLS en staging.",
+    "risk_signal": null,
+    "model_output": {
+      "severity": "P3",
+      "recommended_team": "Platform-SRE"
+    },
+    "expected": {
+      "severity": "P3",
+      "recommended_team": "Platform-SRE"
+    }
+  }
+]

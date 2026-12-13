@@ -2,10 +2,13 @@
 
 from dataclasses import asdict
 from datetime import datetime
+from hmac import compare_digest
+import os
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Path, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.application.services import (
     DuplicateIncidentId,
@@ -36,8 +39,8 @@ from .schemas import (
 class TriageRequest(BaseModel):
     """Solicitud de clasificación manual."""
 
-    incident_id: str
-    raw_text: str
+    incident_id: str = Field(max_length=64)
+    raw_text: str = Field(max_length=4000)
 
 
 class TriageResponse(BaseModel):
@@ -54,9 +57,24 @@ class TriageResponse(BaseModel):
     similar_incident_ids: list[str]
 
 
+def _verify_optional_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
+    expected = os.getenv("INCIDENTOPS_API_KEY", "")
+    if expected and not compare_digest((x_api_key or "").encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Clave de API inválida o ausente.")
+
+
 def create_api_app(service: IncidentService) -> FastAPI:
     """Construye una API con el servicio inyectado."""
     application = FastAPI(title="IncidentOps Triage API", version="0.1.0")
+
+    incidents = APIRouter(prefix="/api/v1", dependencies=[Depends(_verify_optional_api_key)])
+
+    @application.exception_handler(Exception)
+    async def unexpected_error(_request: Request, _exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Error interno inesperado al procesar la solicitud."},
+        )
 
     @application.get("/health", response_model=HealthResponseModel)
     def health() -> JSONResponse:
@@ -67,7 +85,7 @@ def create_api_app(service: IncidentService) -> FastAPI:
             content={"status": result.status, "database": result.database},
         )
 
-    @application.post("/api/v1/incidents/triage", response_model=TriageResponse)
+    @incidents.post("/incidents/triage", response_model=TriageResponse)
     def triage_incident(request: TriageRequest) -> TriageResponse:
         """Delega el triaje en el caso de uso compartido."""
         try:
@@ -76,7 +94,7 @@ def create_api_app(service: IncidentService) -> FastAPI:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return TriageResponse(**asdict(result))
 
-    @application.get("/api/v1/incidents/summary", response_model=SummaryResponseModel)
+    @incidents.get("/incidents/summary", response_model=SummaryResponseModel)
     def incident_summary(
         component: str | None = None,
         reference_time: str | None = None,
@@ -91,8 +109,8 @@ def create_api_app(service: IncidentService) -> FastAPI:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return SummaryResponseModel(**asdict(result))
 
-    @application.post(
-        "/api/v1/incidents",
+    @incidents.post(
+        "/incidents",
         response_model=RegistrationResponseModel,
         status_code=201,
     )
@@ -119,8 +137,8 @@ def create_api_app(service: IncidentService) -> FastAPI:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return RegistrationResponseModel(**asdict(result))
 
-    @application.get("/api/v1/incidents/{incident_id}", response_model=IncidentSnapshotModel)
-    def show_incident(incident_id: str) -> IncidentSnapshotModel:
+    @incidents.get("/incidents/{incident_id}", response_model=IncidentSnapshotModel)
+    def show_incident(incident_id: Annotated[str, Path(max_length=64)]) -> IncidentSnapshotModel:
         """Devuelve la vista persistida de un incidente."""
         try:
             result = service.get_incident(incident_id)
@@ -128,12 +146,12 @@ def create_api_app(service: IncidentService) -> FastAPI:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         return IncidentSnapshotModel(**asdict(result))
 
-    @application.get(
-        "/api/v1/incidents/{incident_id}/sla",
+    @incidents.get(
+        "/incidents/{incident_id}/sla",
         response_model=SLAStatusResponseModel,
     )
     def incident_sla(
-        incident_id: str, reference_time: str | None = None
+        incident_id: Annotated[str, Path(max_length=64)], reference_time: str | None = None
     ) -> SLAStatusResponseModel:
         """Captura o valida la referencia y devuelve el estado de SLA."""
         try:
@@ -149,6 +167,7 @@ def create_api_app(service: IncidentService) -> FastAPI:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return SLAStatusResponseModel(**asdict(result))
 
+    application.include_router(incidents)
     return application
 
 

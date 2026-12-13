@@ -110,13 +110,14 @@ def _run_audit() -> None:
         )
         result = evaluate_sla_status(incident, reference)
         allowed = SLA_POLICY_TABLE[severity].max_resolution_minutes
-        assert result.incident_id == incident.incident_id, name
-        assert result.severity == severity, name
-        assert result.elapsed_minutes == minutes, (name, result)
-        assert result.allowed_minutes == allowed, (name, result)
-        assert result.remaining_minutes == allowed - minutes, (name, result)
-        assert result.is_breached is breached, (name, result)
-        assert result.requires_escalation is escalation, (name, result)
+        # Assertions in this executable self-audit check invariants outside runtime.
+        assert result.incident_id == incident.incident_id, name  # noqa: S101
+        assert result.severity == severity, name  # noqa: S101
+        assert result.elapsed_minutes == minutes, (name, result)  # noqa: S101
+        assert result.allowed_minutes == allowed, (name, result)  # noqa: S101
+        assert result.remaining_minutes == allowed - minutes, (name, result)  # noqa: S101
+        assert result.is_breached is breached, (name, result)  # noqa: S101
+        assert result.requires_escalation is escalation, (name, result)  # noqa: S101
         print(f"OK: {name}: {minutes} min; incumple={breached}; escala={escalation}")
 
     inverted = Incident(

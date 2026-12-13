@@ -8,3 +8,4 @@
 | H004 | Persistencia relacional y contenedores | Garantizar una ejecución reproducible y confiable del servicio. | Operar con una base de datos dedicada y verificar su conectividad como parte de la puesta en marcha. |
 | H005 | Triaje Agéntico con Respaldo Determinista | Entender reportes parafraseados sin perder disponibilidad. | Clasificar severidad, componente, equipo y correlación con contexto histórico y respaldo automático en REST, CLI y MCP. |
 | H006 | Evaluación Sistemática de Agentes (Graders & Evals) | Comparar clasificadores por reglas y agentes LangGraph de forma reproducible. | Medir exactitud, contrato y calidad de justificación en MLflow autohospedado, con evaluación aislada y auditoría humana del juez. |
+| H007 | Endurecimiento de seguridad en adaptadores y quality gates | Proteger las decisiones agénticas y las fronteras de acceso. | Controles V1–V4 en adaptadores, trazabilidad opt-in y comprobaciones de seguridad y calidad. |

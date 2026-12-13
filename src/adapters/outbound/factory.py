@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from urllib.parse import urlparse
 
+from src.adapters.outbound.observability import configure_mlflow_tracing
 from src.adapters.outbound.sqlite_repository import create_incident_repository
 from src.application.ports import IncidentRepositoryPort
 from src.application.services import IncidentService
@@ -57,6 +58,7 @@ def create_incident_service(
         No lanza por ausencia de repositorio; el servicio devuelve estado no sano
         ante verificaciones de salud cuando no hay repositorio.
     """
+    configure_mlflow_tracing()
     selected = repository if repository is not None else create_repository()
     from src.adapters.outbound.langgraph_triage_agent import (
         LangGraphTriageAgent,

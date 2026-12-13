@@ -2,6 +2,7 @@
 
 import sqlite3
 from datetime import datetime
+from json import dumps
 from typing import cast
 
 from src.application.ports import IncidentRepositoryPort
@@ -133,19 +134,18 @@ class SQLiteIncidentRepository:
     ) -> list[Incident]:
         """Busca equivalentes no resueltos por clave de duplicados."""
         statuses = sorted(DUPLICATE_NOTIFICATION_STATUSES)
-        placeholders = ", ".join("?" for _ in statuses)
-        query = f"""
+        query = """
             SELECT incident_id, title, raw_text, component, severity, status,
                    created_at, resolved_at, duplicate_group_key
             FROM incidents
-            WHERE duplicate_group_key = ? AND status IN ({placeholders})
+            WHERE duplicate_group_key = ?
+                AND status IN (SELECT value FROM json_each(?))
+                AND (? IS NULL OR incident_id != ?)
+            ORDER BY incident_id
         """
-        parameters: list[str] = [incident.duplicate_group_key, *statuses]
-        if exclude_incident_id is not None:
-            query += " AND incident_id != ?"
-            parameters.append(exclude_incident_id)
-        query += " ORDER BY incident_id"
-        cursor = self._connection.execute(query, parameters)
+        cursor = self._connection.execute(query, (
+            incident.duplicate_group_key, dumps(statuses), exclude_incident_id, exclude_incident_id,
+        ))
         return [self._row_to_incident(row) for row in cursor.fetchall()]
 
     def list_active_incidents(

@@ -18,12 +18,6 @@ from src.domain.models import (
 )
 from src.domain.sla_calculator import SLA_POLICY_TABLE
 
-_INCIDENT_COLUMNS = (
-    "incident_id, title, raw_text, component, severity, status, "
-    "created_at, resolved_at, duplicate_group_key"
-)
-
-
 class PostgreSQLIncidentRepository:
     """Persistencia PostgreSQL con SQL parametrizado y sin ORM."""
 
@@ -126,7 +120,9 @@ class PostgreSQLIncidentRepository:
         """Devuelve un incidente por identificador o ``None`` si no existe."""
         with self._cursor() as cursor:
             cursor.execute(
-                f"SELECT {_INCIDENT_COLUMNS} FROM incidents WHERE incident_id = %s",
+                """SELECT incident_id, title, raw_text, component, severity, status,
+                          created_at, resolved_at, duplicate_group_key
+                   FROM incidents WHERE incident_id = %s""",
                 (incident_id,),
             )
             row = cursor.fetchone()
@@ -137,18 +133,18 @@ class PostgreSQLIncidentRepository:
     ) -> list[Incident]:
         """Busca equivalentes no resueltos por clave de duplicados."""
         statuses = sorted(DUPLICATE_NOTIFICATION_STATUSES)
-        placeholders = ", ".join("%s" for _ in statuses)
-        query = (
-            f"SELECT {_INCIDENT_COLUMNS} FROM incidents "
-            f"WHERE duplicate_group_key = %s AND status IN ({placeholders})"
-        )
-        parameters: list[str] = [incident.duplicate_group_key, *statuses]
-        if exclude_incident_id is not None:
-            query += " AND incident_id != %s"
-            parameters.append(exclude_incident_id)
-        query += " ORDER BY incident_id"
+        query = """
+            SELECT incident_id, title, raw_text, component, severity, status,
+                   created_at, resolved_at, duplicate_group_key
+            FROM incidents
+            WHERE duplicate_group_key = %s AND status = ANY(%s)
+                AND (%s::text IS NULL OR incident_id != %s)
+            ORDER BY incident_id
+        """
         with self._cursor() as cursor:
-            cursor.execute(query, tuple(parameters))
+            cursor.execute(query, (
+                incident.duplicate_group_key, statuses, exclude_incident_id, exclude_incident_id,
+            ))
             rows = cursor.fetchall()
         return [self._row_to_incident(row) for row in rows]
 

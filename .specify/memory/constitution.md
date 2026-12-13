@@ -1,10 +1,8 @@
 <!--
 ## Sync Impact Report
-- Version change: 2.0.0 → 2.1.0
-- Modified principles: Principles I–V preserved literally; added Principle VI for evaluations and tracing outside the core.
-- Added sections: Principle VI (Evals y tracing fuera del núcleo)
-- Removed sections: none
-- Follow-up TODOs: none
+- Version change: 2.1.0 -> 2.2.0
+- Added Principle VII for adapter boundaries and quality gates.
+- Related: ADR-007 and specs/007-security-hardening-gates.
 -->
 # IncidentOps Constitution
 
@@ -118,6 +116,15 @@ import violates the Ruff boundaries, and that persistence changes still satisfy
 `IncidentRepositoryPort`. New dependencies, engine changes or boundary exceptions
 MUST be justified in an ADR and reflected here.
 
+### VII. Seguridad en las fronteras
+
+Adapters MUST delimit and treat external report and retrieval content as untrusted.
+MCP MUST identify external content and support a least-privilege read-only mode.
+Guardrails, protocol controls and opt-in tracing MUST remain outside the domain.
+CI MUST verify Ruff architecture rules, the security ruleset and at least 80%
+coverage of domain and application. Security evaluations MUST record actual
+observations and distinguish blocked runs from failed contracts.
+
 ## Governance
 
 This constitution is the operative governance document for Spec Kit and supersedes
@@ -138,4 +145,4 @@ Compliance review happens in every pull request: reviewers MUST verify the
 principles, require passing `pytest` and Ruff checks, and reject unjustified
 complexity or layer violations. Use `AGENTS.md` for runtime development guidance.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-09
+**Version**: 2.2.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-12
